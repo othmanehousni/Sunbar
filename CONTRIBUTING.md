@@ -17,7 +17,7 @@ The repository owner has a bypass through pull requests for maintenance, since G
 
 ## Display changes
 
-Test changes on a built-in Liquid Retina XDR display using the Apple XDR Display preset. Check brightness and color at several slider positions, then test Mission Control, the expanded desktop previews, slow horizontal desktop swipes, full-screen apps, app switching, and sleep/wake. Confirm that quitting restores the ordinary display appearance.
+Test changes on a built-in Liquid Retina XDR display using the Apple XDR Display preset. Check brightness and color at several slider positions, then test Mission Control, the expanded desktop previews, slow horizontal desktop swipes, full-screen apps, app switching, App Store browsing, and sleep/wake. Confirm that quitting restores the ordinary display appearance.
 
 Let the boost settle, then play hardware-accelerated video in a window and full screen. Seek, pause and resume, and switch Spaces during playback. Watch for frozen regions after leaving the gain unchanged.
 
