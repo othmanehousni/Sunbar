@@ -105,9 +105,8 @@ final class BoostController: NSObject, ObservableObject, NSApplicationDelegate {
             return
         }
 
-        // High-level surfaces can interfere with system authorization windows.
-        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.AppStore"
-            || !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.SecurityAgent").isEmpty {
+        // Pause for actual authorization UI, not ordinary App Store browsing.
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.SecurityAgent").isEmpty {
             closeOverlay()
             setStatus("Paused for system authorization.")
             return
