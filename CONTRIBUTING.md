@@ -21,6 +21,8 @@ Test changes on a built-in Liquid Retina XDR display using the Apple XDR Display
 
 Let the boost settle, then play hardware-accelerated video in a window and full screen. Seek, pause and resume, and switch Spaces during playback. Watch for frozen regions after leaving the gain unchanged.
 
+In QuickTime Player, leave the pointer still until the playback controls disappear and check that the picture keeps moving with the audio. Switch to another app and confirm the playback workaround stops; it should not add continuous desktop rendering outside QuickTime.
+
 CI checks the build and pure logic on macOS runners. HDR behavior needs a physical compatible display. Include the hardware and macOS version you tested in a pull request.
 
 Preserve the calibrated sRGB multiplier, selector checks around private interfaces, and pause behavior for sleep, inactive sessions, and system authorization UI. The native compositor is the only brightness backend. Avoid display preset changes, hardware backlight writes, and screen capture.

@@ -3,6 +3,7 @@
 
 import AppKit
 import Metal
+import QuartzCore
 
 @main
 struct BackdropChecks {
@@ -31,8 +32,29 @@ struct BackdropChecks {
         precondition(window.value(forKey: "canHostLayersInWindowServer") as? Bool == true)
         precondition(window.isVisible && window.contentView?.layer === layer)
         precondition(layer.filters?.count == 1)
+        precondition(layer.animation(forKey: "Sunbar.liveVideo") == nil)
+
+        let filter = layer.filters!.first as! NSObject
+        boost.refresh(factor: 1, keepVideoLive: true)
+        let animation = layer.animation(forKey: "Sunbar.liveVideo") as! CABasicAnimation
+        precondition(animation.keyPath == "opacity" && animation.repeatCount == .infinity)
+        for _ in 0..<12 {
+            boost.refresh(factor: 1, keepVideoLive: true)
+            try await Task.sleep(for: .milliseconds(250))
+        }
+        precondition(layer.animation(forKey: "Sunbar.liveVideo") != nil)
+        precondition(layer.filters!.first as! NSObject === filter, "Idle playback must not rebuild the brightness filter.")
+        precondition(window.isVisible && window.contentView?.layer === layer)
+        if let presentation = layer.presentation() {
+            precondition((0.9989...0.9996).contains(presentation.opacity))
+        }
+        boost.refresh(factor: 1)
+        precondition(layer.animation(forKey: "Sunbar.liveVideo") == nil)
+        precondition(layer.opacity == 1)
+        boost.refresh(factor: 1, keepVideoLive: true)
         boost.close()
+        precondition(layer.animation(forKey: "Sunbar.liveVideo") == nil)
         precondition(windows.allSatisfy { !$0.isVisible })
-        print("Steady-gain backdrop, idle-flattening prevention, and cleanup checks passed.")
+        print("Steady-gain backdrop, idle video composition, and cleanup checks passed.")
     }
 }
