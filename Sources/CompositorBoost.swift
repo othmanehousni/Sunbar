@@ -10,10 +10,12 @@ final class CompositorBoost {
     private let frame: CGRect
     private let scale: CGFloat
     private let window: NSWindow
+    private let layer: CALayer
     private let space: PinnedSpace
     private let trigger: HDRTrigger
     private let filterType: NSObject.Type
     private var factor: Double?
+    private var keepingVideoLive = false
 
     init?(screen: NSScreen, display: CGDirectDisplayID) {
         let makeFilter = NSSelectorFromString("filterWithType:")
@@ -83,6 +85,7 @@ final class CompositorBoost {
             return nil
         }
         self.window = window
+        self.layer = layer
 
         guard let space = PinnedSpace(windows: [window]) else {
             window.close()
@@ -103,7 +106,22 @@ final class CompositorBoost {
         self.display == display && frame == screen.frame && scale == screen.backingScaleFactor
     }
 
-    func refresh(factor: Double) {
+    func refresh(factor: Double, keepVideoLive: Bool = false) {
+        if keepingVideoLive != keepVideoLive {
+            if keepVideoLive {
+                // Keep native video surfaces compositing when QuickTime's controls and cursor go idle.
+                let animation = CABasicAnimation(keyPath: "opacity")
+                animation.fromValue = 0.999
+                animation.toValue = 0.9995
+                animation.duration = 1
+                animation.autoreverses = true
+                animation.repeatCount = .infinity
+                layer.add(animation, forKey: "Sunbar.liveVideo")
+            } else {
+                layer.removeAnimation(forKey: "Sunbar.liveVideo")
+            }
+            keepingVideoLive = keepVideoLive
+        }
         if self.factor != factor {
             // Core Animation copies filter state when it is assigned to the layer.
             guard let filter = filterType.perform(NSSelectorFromString("filterWithType:"), with: "colorMatrix")?
@@ -123,7 +141,7 @@ final class CompositorBoost {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             filter.setValue(value, forKey: "inputColorMatrix")
-            window.contentView?.layer?.filters = [filter]
+            layer.filters = [filter]
             CATransaction.commit()
             self.factor = factor
         }
@@ -131,6 +149,8 @@ final class CompositorBoost {
     }
 
     func close() {
+        layer.removeAnimation(forKey: "Sunbar.liveVideo")
+        keepingVideoLive = false
         window.orderOut(nil)
         trigger.close()
         space.close()

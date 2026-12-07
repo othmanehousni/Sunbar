@@ -127,7 +127,9 @@ final class BoostController: NSObject, ObservableObject, NSApplicationDelegate {
         }
         let headroom = Double(screen.maximumExtendedDynamicRangeColorComponentValue)
         let factor = ramp.update(headroom: headroom, strength: strength)
-        compositor.refresh(factor: factor)
+        // shortcut: Paused QuickTime also keeps composing; add playback detection if its idle GPU cost warrants it.
+        let quickTimeIsActive = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.QuickTimePlayerX"
+        compositor.refresh(factor: factor, keepVideoLive: quickTimeIsActive)
         let gain = (factor - 1).formatted(.percent.precision(.fractionLength(0)))
         setStatus(factor > 1 ? "XDR boost is active (\(gain) gain)." : "Waiting for HDR headroom.")
     }
